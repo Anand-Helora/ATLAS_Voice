@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+
+    <style>
+      :root {
+        --helora-dark: #044550;
+        --helora-green: #009e99;
+        --bg: #eef3f4;
+        --card: #ffffff;
+        --text: #102a2d;
+        --muted: #6a7a7d;
+        --danger: #b3261e;
+        --border: #d9e2e4;
+        --shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+        --radius: 20px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Arial, Helvetica, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .app {
+        width: 100%;
+        max-width: 520px;
+        min-height: 100vh;
+        margin: 0 auto;
+        padding: 14px;
+        padding-bottom: calc(24px + env(safe-area-inset-bottom));
+      }
+
+      .header {
+        background: linear-gradient(135deg, var(--helora-dark), var(--helora-green));
+        color: white;
+        border-radius: 0 0 28px 28px;
+        padding: 22px 18px 26px 18px;
+        margin: -14px -14px 16px -14px;
+        box-shadow: var(--shadow);
+      }
+
+      .header-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .title {
+        margin: 0;
+        font-size: 25px;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+      }
+
+      .badge {
+        background: rgba(255, 255, 255, 0.18);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        color: white;
+        border-radius: 999px;
+        padding: 8px 11px;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+
+      .subtitle {
+        margin: 10px 0 0 0;
+        font-size: 14px;
+        line-height: 1.4;
+        opacity: 0.95;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 16px;
+        margin-bottom: 14px;
+        box-shadow: var(--shadow);
+      }
+
+      .label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+      }
+
+      .small {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.35;
+      }
+
+      .heard {
+        width: 100%;
+        min-height: 82px;
+        resize: vertical;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 12px;
+        font-size: 16px;
+        background: #f8fbfb;
+        color: var(--text);
+      }
+
+      .result-input {
+        width: 100%;
+        border: 2px solid var(--helora-green);
+        border-radius: 18px;
+        padding: 16px;
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        color: var(--helora-dark);
+        background: #f7ffff;
+        text-transform: uppercase;
+      }
+
+      .result-input:focus,
+      .heard:focus {
+        outline: none;
+        border-color: var(--helora-dark);
+      }
+
+      .buttons {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .button-full {
+        grid-column: 1 / -1;
+      }
+
+      button {
+        width: 100%;
+        min-height: 54px;
+        border: none;
+        border-radius: 16px;
+        padding: 12px;
+        font-size: 16px;
+        font-weight: 800;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+
+      button:active {
+        transform: scale(0.98);
+      }
+
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .btn-primary {
+        background: var(--helora-green);
+        color: white;
+      }
+
+      .btn-dark {
+        background: var(--helora-dark);
+        color: white;
+      }
+
+      .btn-light {
+        background: #e5eeee;
+        color: var(--helora-dark);
+      }
+
+      .btn-danger {
+        background: #ffe8e6;
+        color: var(--danger);
+      }
+
+      .status {
+        border-left: 5px solid var(--helora-green);
+        background: #f7ffff;
+        padding: 13px;
+        border-radius: 14px;
+        font-size: 14px;
+        line-height: 1.35;
+      }
+
+      .footer-note {
+        text-align: center;
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 10px;
+      }
+
+      @media (max-width: 360px) {
+        .title {
+          font-size: 22px;
+        }
+
+        .result-input {
+          font-size: 24px;
+        }
+
+        button {
+          font-size: 14px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <main class="app">
+      <section class="header">
+        <div class="header-top">
+          <h1 class="title">ATLAS Voice</h1>
+          <div class="badge">Terrain</div>
+        </div>
+
+        <p class="subtitle">
+          Dicte un numéro BENOR, un code local ou une référence. Vérifie le résultat,
+          puis renvoie-le vers Power Apps.
+        </p>
+      </section>
+
+      <section class="card">
+        <span class="label">ID SharePoint</span>
+        <div id="itemIdDisplay" class="small">Non fourni</div>
+      </section>
+
+      <section class="card">
+        <span class="label">Texte entendu</span>
+        <textarea id="inputBrut" class="heard" readonly placeholder="La phrase reconnue apparaîtra ici..."></textarea>
+      </section>
+
+      <section class="card">
+        <span class="label">Résultat à envoyer</span>
+        <input id="inputResultat" class="result-input" placeholder="D475140" />
+
+        <p class="small">
+          Tu peux corriger manuellement avant de copier ou de retourner dans Power Apps.
+        </p>
+      </section>
+
+      <section class="card">
+        <div class="buttons">
+          <button id="btnStart" class="btn-primary button-full">🎙️ Démarrer l’écoute</button>
+          <button id="btnStop" class="btn-light">⏹️ Stop</button>
+          <button id="btnCopier" class="btn-light">📋 Copier</button>
+          <button id="btnRetour" class="btn-dark button-full">↩️ Retour Power Apps</button>
+          <button id="btnReset" class="btn-danger button-full">Réinitialiser</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <span class="label">Statut</span>
+        <div id="statut" class="status">Initialisation...</div>
+
+        <p class="small">
+          Exemples : <br />
+          <strong>delta quatre sept cinq cent quarante</strong> → D475140<br />
+          <strong>CHJ slash A slash N zéro zéro slash cent quarante deux</strong> → CHJ/A/N00/142
+        </p>
+      </section>
+
+      <div class="footer-note">
+        slash = / · tiret ou moins = - · point = .
+      </div>
+    </main>
+
+    <script src="sketch.js"></script>
+  </body>
+</html>
